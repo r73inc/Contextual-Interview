@@ -45,7 +45,7 @@
 
         <div id="image" class="tab-content bg-white p-8 rounded-xl shadow-sm border border-gray-100">
             <h2 class="text-xl font-bold mb-6 text-gray-800">Extract via AI Vision</h2>
-            <form action="/imagerecipeinput" method="POST" enctype="multipart/form-data" class="space-y-4">
+            <form id="image-form" class="space-y-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Email Address</label>
                     <input type="email" name="email" required placeholder="chef@example.com" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
@@ -60,14 +60,15 @@
                             <div class="flex text-sm text-gray-600">
                                 <label class="relative cursor-pointer bg-white rounded-md font-medium text-indigo-600 hover:text-indigo-500">
                                     <span>Upload a file</span>
-                                    <input type="file" name="recipe_photo" accept="image/*" required class="sr-only">
+                                    <input type="file" id="recipe_photo_input" name="recipe_photo" accept="image/*" required class="sr-only">
                                 </label>
                                 <p class="pl-1">or drag and drop</p>
                             </div>
-                            <p class="text-xs text-gray-500">PNG, JPG up to 10MB</p>
+                            <p id="image-filename" class="text-xs text-gray-500">PNG, JPG up to 10MB</p>
                         </div>
                     </div>
                 </div>
+                <div id="image-status" class="hidden text-sm font-medium"></div>
                 <button type="submit" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 transition font-semibold">Upload & Process</button>
             </form>
         </div>
@@ -92,24 +93,6 @@
                     <textarea name="description" rows="2" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border"></textarea>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700">Source</label>
-                        <select name="source" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border bg-white">
-                            <option value="manual-entry">Manual Entry</option>
-                            <option value="themealdb">TheMealDB</option>
-                            <option value="image-extraction">Image Extraction</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700">Likes</label>
-                        <input type="number" name="likes" value="0" min="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700">Dislikes</label>
-                        <input type="number" name="dislikes" value="0" min="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
-                    </div>
-                </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Photo URL</label>
@@ -179,6 +162,56 @@
             }
         });
 
+        // Show selected filename in the drop zone
+        document.getElementById('recipe_photo_input').addEventListener('change', function() {
+            const label = document.getElementById('image-filename');
+            label.textContent = this.files[0] ? this.files[0].name : 'PNG, JPG up to 10MB';
+        });
+
+        // Photo Upload multipart POST
+        document.getElementById('image-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const status = document.getElementById('image-status');
+            const btn = this.querySelector('button[type="submit"]');
+            const fileInput = document.getElementById('recipe_photo_input');
+
+            if (!fileInput.files[0]) {
+                status.className = 'text-sm font-medium text-red-600';
+                status.textContent = 'Please select an image file.';
+                return;
+            }
+
+            // FormData preserves the file as multipart/form-data — do NOT set Content-Type manually
+            const formData = new FormData();
+            formData.append('email', this.email.value.trim());
+            formData.append('recipe_photo', fileInput.files[0]);
+
+            btn.disabled = true;
+            status.className = 'text-sm font-medium text-gray-500';
+            status.textContent = 'Uploading…';
+
+            try {
+                const res = await fetch('/imagerecipeinput', {
+                    method: 'POST',
+                    body: formData
+                });
+                if (res.ok) {
+                    status.className = 'text-sm font-medium text-green-600';
+                    status.textContent = 'Image uploaded — recipe extraction in progress!';
+                    this.reset();
+                    document.getElementById('image-filename').textContent = 'PNG, JPG up to 10MB';
+                } else {
+                    status.className = 'text-sm font-medium text-red-600';
+                    status.textContent = `Error ${res.status}: ${res.statusText}`;
+                }
+            } catch (err) {
+                status.className = 'text-sm font-medium text-red-600';
+                status.textContent = 'Network error — please try again.';
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
         // Manual Entry JSON POST
         document.getElementById('manual-form').addEventListener('submit', async function(e) {
             e.preventDefault();
@@ -216,11 +249,8 @@
             const payload = {
                 email:        this.email.value.trim(),
                 title:        this.title.value.trim(),
-                source:       this.source.value,
                 ingredients:  ingredients,
                 instructions: instructions,
-                likes:        parseInt(this.likes.value, 10)    || 0,
-                dislikes:     parseInt(this.dislikes.value, 10) || 0,
             };
 
             const description = this.description.value.trim();
