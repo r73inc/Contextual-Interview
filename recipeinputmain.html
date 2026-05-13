@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe Repository Submission</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .tab-btn.active { border-bottom: 2px solid #4f46e5; color: #4f46e5; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen pb-12">
+
+    <div class="max-w-4xl mx-auto px-4 pt-12">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-extrabold text-gray-900 mb-2">Recipe Submission Portal</h1>
+            <p class="text-gray-600">Consolidate your culinary ideas via MealDB, Image AI, or Manual Entry.</p>
+        </header>
+
+        <div class="flex border-b border-gray-200 mb-8 overflow-x-auto">
+            <button onclick="openTab(event, 'mealdb')" class="tab-btn active px-6 py-3 font-semibold text-gray-500 hover:text-indigo-600 transition">TheMealDB ID</button>
+            <button onclick="openTab(event, 'image')" class="tab-btn px-6 py-3 font-semibold text-gray-500 hover:text-indigo-600 transition">Photo Upload</button>
+            <button onclick="openTab(event, 'manual')" class="tab-btn px-6 py-3 font-semibold text-gray-500 hover:text-indigo-600 transition">Manual Entry</button>
+        </div>
+
+        <div id="mealdb" class="tab-content active bg-white p-8 rounded-xl shadow-sm border border-gray-100">
+            <h2 class="text-xl font-bold mb-6 text-gray-800">Import from TheMealDB</h2>
+            <form id="mealdb-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Email Address</label>
+                    <input type="email" name="email" required placeholder="chef@example.com" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">MealDB Recipe ID</label>
+                    <input type="number" name="mealdb_id" required placeholder="e.g. 52772" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                </div>
+                <div id="mealdb-status" class="hidden text-sm font-medium"></div>
+                <button type="submit" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 transition font-semibold">Import Recipe</button>
+            </form>
+        </div>
+
+        <div id="image" class="tab-content bg-white p-8 rounded-xl shadow-sm border border-gray-100">
+            <h2 class="text-xl font-bold mb-6 text-gray-800">Extract via AI Vision</h2>
+            <form action="/imagerecipeinput" method="POST" enctype="multipart/form-data" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Email Address</label>
+                    <input type="email" name="email" required placeholder="chef@example.com" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Recipe Image</label>
+                    <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md hover:border-indigo-400 transition">
+                        <div class="space-y-1 text-center">
+                            <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                                <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <div class="flex text-sm text-gray-600">
+                                <label class="relative cursor-pointer bg-white rounded-md font-medium text-indigo-600 hover:text-indigo-500">
+                                    <span>Upload a file</span>
+                                    <input type="file" name="recipe_photo" accept="image/*" required class="sr-only">
+                                </label>
+                                <p class="pl-1">or drag and drop</p>
+                            </div>
+                            <p class="text-xs text-gray-500">PNG, JPG up to 10MB</p>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 transition font-semibold">Upload & Process</button>
+            </form>
+        </div>
+
+        <div id="manual" class="tab-content bg-white p-8 rounded-xl shadow-sm border border-gray-100">
+            <h2 class="text-xl font-bold mb-6 text-gray-800">Manual Recipe Entry</h2>
+            <form id="manual-form" class="space-y-6">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Email Address</label>
+                        <input type="email" name="email" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Recipe Title</label>
+                        <input type="text" name="title" required placeholder="e.g. Vietnamese Coffee Mantou" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Description</label>
+                    <textarea name="description" rows="2" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Source</label>
+                        <select name="source" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border bg-white">
+                            <option value="manual-entry">Manual Entry</option>
+                            <option value="themealdb">TheMealDB</option>
+                            <option value="image-extraction">Image Extraction</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Likes</label>
+                        <input type="number" name="likes" value="0" min="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Dislikes</label>
+                        <input type="number" name="dislikes" value="0" min="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Photo URL</label>
+                    <input type="text" name="photoUrl" placeholder="https://image-host.com/photo.jpg" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">Ingredients</label>
+                    <div id="ingredients-container" class="space-y-2">
+                        <div class="flex gap-2">
+                            <input type="text" name="ingredients[0][name]" placeholder="Name (e.g. Flour)" class="flex-1 rounded-md border-gray-300 shadow-sm p-2 border">
+                            <input type="text" name="ingredients[0][measurement]" placeholder="Qty (e.g. 500g)" class="w-1/3 rounded-md border-gray-300 shadow-sm p-2 border">
+                        </div>
+                    </div>
+                    <button type="button" onclick="addIngredient()" class="text-sm text-indigo-600 font-semibold hover:text-indigo-500">+ Add Ingredient</button>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">Instructions (Steps)</label>
+                    <div id="instructions-container" class="space-y-2">
+                        <div class="flex gap-2">
+                            <span class="step-number p-2 font-bold text-gray-400">1.</span>
+                            <input type="text" name="instructions[]" placeholder="Step instructions..." class="flex-1 rounded-md border-gray-300 shadow-sm p-2 border">
+                        </div>
+                    </div>
+                    <button type="button" onclick="addInstruction()" class="text-sm text-indigo-600 font-semibold hover:text-indigo-500">+ Add Step</button>
+                </div>
+
+                <div id="manual-status" class="hidden text-sm font-medium"></div>
+                <button type="submit" class="w-full bg-green-600 text-white py-3 px-4 rounded-md hover:bg-green-700 transition font-bold text-lg">Save Recipe Record</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // MealDB JSON POST
+        document.getElementById('mealdb-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const status = document.getElementById('mealdb-status');
+            const btn = this.querySelector('button[type="submit"]');
+            const payload = {
+                email: this.email.value,
+                mealdb_id: Number(this.mealdb_id.value)
+            };
+            btn.disabled = true;
+            status.className = 'text-sm font-medium text-gray-500';
+            status.textContent = 'Submitting…';
+            try {
+                const res = await fetch('/themealdbrecipeinput', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    status.className = 'text-sm font-medium text-green-600';
+                    status.textContent = 'Recipe imported successfully!';
+                    this.reset();
+                } else {
+                    status.className = 'text-sm font-medium text-red-600';
+                    status.textContent = `Error ${res.status}: ${res.statusText}`;
+                }
+            } catch (err) {
+                status.className = 'text-sm font-medium text-red-600';
+                status.textContent = 'Network error — please try again.';
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // Manual Entry JSON POST
+        document.getElementById('manual-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const status = document.getElementById('manual-status');
+            const btn = this.querySelector('button[type="submit"]');
+
+            // Build ingredients array — skip any row where name is blank
+            const ingredients = [];
+            document.querySelectorAll('#ingredients-container > div').forEach(row => {
+                const name        = (row.querySelector('input[name$="[name]"]')?.value || '').trim();
+                const measurement = (row.querySelector('input[name$="[measurement]"]')?.value || '').trim();
+                if (name) ingredients.push({ name, measurement });
+            });
+
+            // Build instructions array — skip blank steps
+            const instructions = [];
+            document.querySelectorAll('#instructions-container input[name="instructions[]"]').forEach(input => {
+                const step = input.value.trim();
+                if (step) instructions.push(step);
+            });
+
+            // Validate required arrays before sending
+            if (ingredients.length === 0) {
+                status.className = 'text-sm font-medium text-red-600';
+                status.textContent = 'Please add at least one ingredient.';
+                return;
+            }
+            if (instructions.length === 0) {
+                status.className = 'text-sm font-medium text-red-600';
+                status.textContent = 'Please add at least one instruction step.';
+                return;
+            }
+
+            // Build payload — only include optional fields when non-empty (schema minLength: 1)
+            const payload = {
+                email:        this.email.value.trim(),
+                title:        this.title.value.trim(),
+                source:       this.source.value,
+                ingredients:  ingredients,
+                instructions: instructions,
+                likes:        parseInt(this.likes.value, 10)    || 0,
+                dislikes:     parseInt(this.dislikes.value, 10) || 0,
+            };
+
+            const description = this.description.value.trim();
+            if (description) payload.description = description;
+
+            const photoUrl = this.photoUrl.value.trim();
+            if (photoUrl) payload.photoUrl = photoUrl;
+
+            btn.disabled = true;
+            status.className = 'text-sm font-medium text-gray-500';
+            status.textContent = 'Saving…';
+
+            try {
+                const res = await fetch('/manualrecipe', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    status.className = 'text-sm font-medium text-green-600';
+                    status.textContent = 'Recipe saved successfully!';
+                    this.reset();
+                } else {
+                    status.className = 'text-sm font-medium text-red-600';
+                    status.textContent = `Error ${res.status}: ${res.statusText}`;
+                }
+            } catch (err) {
+                status.className = 'text-sm font-medium text-red-600';
+                status.textContent = 'Network error — please try again.';
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // Tab Logic
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].classList.remove("active");
+            }
+            tablinks = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].classList.remove("active");
+            }
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+
+        // Dynamic Ingredients
+        let ingredientCount = 1;
+        function addIngredient() {
+            const container = document.getElementById('ingredients-container');
+            const div = document.createElement('div');
+            div.className = 'flex gap-2 mt-2';
+            div.innerHTML = `
+                <input type="text" name="ingredients[${ingredientCount}][name]" placeholder="Name" class="flex-1 rounded-md border-gray-300 shadow-sm p-2 border">
+                <input type="text" name="ingredients[${ingredientCount}][measurement]" placeholder="Qty" class="w-1/3 rounded-md border-gray-300 shadow-sm p-2 border">
+                <button type="button" onclick="this.parentElement.remove()" class="text-red-500 px-2 font-bold">&times;</button>
+            `;
+            container.appendChild(div);
+            ingredientCount++;
+        }
+
+        // Dynamic Instructions
+        function addInstruction() {
+            const container = document.getElementById('instructions-container');
+            const stepCount = container.children.length + 1;
+            const div = document.createElement('div');
+            div.className = 'flex gap-2 mt-2';
+            div.innerHTML = `
+                <span class="step-number p-2 font-bold text-gray-400">${stepCount}.</span>
+                <input type="text" name="instructions[]" placeholder="Step instructions..." class="flex-1 rounded-md border-gray-300 shadow-sm p-2 border">
+                <button type="button" onclick="this.parentElement.remove(); reorderSteps();" class="text-red-500 px-2 font-bold">&times;</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function reorderSteps() {
+            const steps = document.querySelectorAll('.step-number');
+            steps.forEach((step, index) => {
+                step.innerText = (index + 1) + '.';
+            });
+        }
+    </script>
+</body>
+</html>

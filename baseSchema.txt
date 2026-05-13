@@ -1,0 +1,257 @@
+{
+  "primaryKey": "id",
+  "type": "object",
+  "$comment": "Stores recipe records with ingredients, instructions, nutrition facts, counters, and an associated photo reference.",
+  "properties": {
+    "id": {
+      "type": "string",
+      "generate": {
+        "type": "uuid",
+        "format": "v4"
+      }
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "minLength": 1,
+      "description": "Email address associated with the recipe."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Recipe title."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional recipe description."
+    },
+    "source": {
+      "type": "string",
+      "description": "Identifies how the recipe was created or imported.",
+      "enum": [
+        "themealdb",
+        "image-extraction",
+        "manual-entry"
+      ]
+    },
+    "ingredients": {
+      "type": "array",
+      "description": "List of recipe ingredients.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Ingredient name."
+          },
+          "measurement": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Ingredient measurement or quantity."
+          }
+        },
+        "required": [
+          "name",
+          "measurement"
+        ]
+      }
+    },
+    "instructions": {
+      "type": "array",
+      "description": "Ordered list of instruction steps.",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "likes": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "Count of likes for the recipe."
+    },
+    "dislikes": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "Count of dislikes for the recipe."
+    },
+    "photoUrl": {
+      "type": "string",
+      "minLength": 1,
+      "description": "URL or connector reference for an uploaded recipe photo."
+    },
+    "nutrition": {
+      "type": "object",
+      "description": "Nutrition facts for the recipe.",
+      "properties": {
+        "servingSize": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Serving size measurement."
+        },
+        "calories": {
+          "type": "object",
+          "properties": {
+            "measurement": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "measurement"
+          ]
+        },
+        "totalFat": {
+          "type": "object",
+          "properties": {
+            "measurement": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dailyValuePercent": {
+              "type": "number",
+              "minimum": 0
+            },
+            "saturatedFat": {
+              "type": "object",
+              "properties": {
+                "measurement": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "dailyValuePercent": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            },
+            "transFat": {
+              "type": "object",
+              "properties": {
+                "measurement": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "cholesterol": {
+          "type": "object",
+          "properties": {
+            "measurement": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dailyValuePercent": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "sodium": {
+          "type": "object",
+          "properties": {
+            "measurement": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dailyValuePercent": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "totalCarbohydrate": {
+          "type": "object",
+          "properties": {
+            "measurement": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dailyValuePercent": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dietaryFiber": {
+              "type": "object",
+              "properties": {
+                "measurement": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "dailyValuePercent": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            },
+            "totalSugars": {
+              "type": "object",
+              "properties": {
+                "measurement": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "addedSugars": {
+                  "type": "object",
+                  "properties": {
+                    "measurement": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "dailyValuePercent": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "protein": {
+          "type": "object",
+          "properties": {
+            "measurement": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dailyValuePercent": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "vitaminsAndMinerals": {
+          "type": "object",
+          "description": "Container for vitamin and mineral values.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "measurement": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dailyValuePercent": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "email",
+    "title",
+    "ingredients",
+    "instructions"
+  ]
+}
